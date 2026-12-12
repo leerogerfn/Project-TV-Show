@@ -1,31 +1,26 @@
 const episodeEndpoint = "https://api.tvmaze.com/shows/82/episodes";
 
-function setup() {
-  const allEpisodes = getAllEpisodes();
-  populateEpisodeSelector(allEpisodes);
-  renderEpisodes(allEpisodes, allEpisodes);
+async function setup() {
+  const episodeListElement = document.getElementById("episodes-list");
+  if (episodeListElement) {
+    episodeListElement.textContent = "Loading episodes, please wait...";
+  }
 
-  const searchInput = document.getElementById("episode-search");
-  const episodeSelector = document.getElementById("episode-selector");
+  let allEpisodes;
 
-  searchInput.addEventListener("input", () => {
-    episodeSelector.value = "";
-    const matchingEpisodes = filterEpisodes(allEpisodes, searchInput.value);
-    renderEpisodes(matchingEpisodes, allEpisodes);
-  });
-
-  episodeSelector.addEventListener("change", () => {
-    if (!episodeSelector.value) {
-      return;
+  try {
+    const response = await fetch(episodeEndpoint);
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
     }
-
-    searchInput.value = "";
-    renderEpisodes(allEpisodes, allEpisodes);
-    document
-      .getElementById(`episode-${episodeSelector.value}`)
-      .scrollIntoView({ behavior: "auto", block: "start" });
-  });
-}
+    allEpisodes = await response.json();
+  } catch (error) {
+    if (episodeListElement) {
+      episodeListElement.textContent =
+        "Sorry, we couldn't load the episodes right now. Please try again later.";
+    }
+    return;
+  }
 
 function filterEpisodes(episodeList, searchTerm) {
   const normalizedSearchTerm = searchTerm.trim().toLowerCase();
