@@ -1,3 +1,5 @@
+const episodeEndpoint = "https://api.tvmaze.com/shows/82/episodes";
+
 function setup() {
   const allEpisodes = getAllEpisodes();
   populateEpisodeSelector(allEpisodes);
