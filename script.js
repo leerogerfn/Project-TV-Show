@@ -22,6 +22,53 @@ async function setup() {
     return;
   }
 
+  populateEpisodeSelector(allEpisodes);
+  renderEpisodes(allEpisodes, allEpisodes);
+
+  const searchInput = document.getElementById("episode-search");
+  const episodeSelector = document.getElementById("episode-selector");
+
+  searchInput.addEventListener("input", () => {
+    episodeSelector.value = "";
+    const matchingEpisodes = filterEpisodes(allEpisodes, searchInput.value);
+    renderEpisodes(matchingEpisodes, allEpisodes);
+  });
+
+  episodeSelector.addEventListener("change", () => {
+    if (!episodeSelector.value) {
+      return;
+    }
+
+    searchInput.value = "";
+    renderEpisodes(allEpisodes, allEpisodes);
+    const targetEpisode = document.getElementById(
+      `episode-${episodeSelector.value}`,
+    );
+    if (targetEpisode) {
+      targetEpisode.scrollIntoView({ behavior: "auto", block: "start" });
+    }
+  });
+}
+
+function filterEpisodes(episodeList, searchTerm) {
+  const normalizedSearchTerm = searchTerm.trim().toLowerCase();
+
+  if (!normalizedSearchTerm) {
+    return episodeList;
+  }
+
+  return episodeList.filter((episode) => {
+    const nameMatches = episode.name.toLowerCase().includes(normalizedSearchTerm);
+    const summaryText = document.createElement("div");
+    summaryText.innerHTML = episode.summary || "";
+    const summaryMatches = summaryText.textContent
+      .toLowerCase()
+      .includes(normalizedSearchTerm);
+
+    return nameMatches || summaryMatches;
+  });
+}
+
 function filterEpisodes(episodeList, searchTerm) {
   const normalizedSearchTerm = searchTerm.trim().toLowerCase();
 
